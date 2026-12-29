@@ -1,0 +1,105 @@
+{
+ "building_chawl_yellow": {
+  "category": "building",
+  "file": "res://assets/models/building_chawl_yellow.glb",
+  "tris": 1484,
+  "materials": [
+   "plaster_yellow",
+   "wood",
+   "glass",
+   "concrete",
+   "rust_metal",
+   "paint_black"
+  ],
+  "collision_boxes": 1
+ },
+ "building_chawl_blue": {
+  "category": "building",
+  "file": "res://assets/models/building_chawl_blue.glb",
+  "tris": 2072,
+  "materials": [
+   "plaster_blue",
+   "wood",
+   "glass",
+   "concrete",
+   "rust_metal",
+   "paint_black"
+  ],
+  "collision_boxes": 1
+ },
+ "shop_tea": {
+  "category": "building",
+  "file": "res://assets/models/shop_tea.glb",
+  "tris": 496,
+  "materials": [
+   "brick",
+   "wood",
+   "rust_metal",
+   "paint_green",
+   "glass"
+  ],
+  "collision_boxes": 2
+ },
+ "vehicle_taxi": {
+  "category": "vehicle",
+  "file": "res://assets/models/vehicle_taxi.glb",
+  "tris": 668,
+  "materials": [
+   "paint_black",
+   "glass",
+   "paint_yellow",
+   "lamp",
+   "rubber",
+   "concrete"
+  ],
+  "collision_boxes": 1
+ },
+ "vehicle_auto": {
+  "category": "vehicle",
+  "file": "res://assets/models/vehicle_auto.glb",
+  "tris": 776,
+  "materials": [
+   "paint_green",
+   "paint_black",
+   "paint_yellow",
+   "glass",
+   "wood",
+   "lamp",
+   "rubber",
+   "concrete"
+  ],
+  "collision_boxes": 1
+ },
+ "street_light": {
+  "category": "prop",
+  "file": "res://assets/models/street_light.glb",
+  "tris": 152,
+  "materials": [
+   "concrete",
+   "rust_metal",
+   "lamp"
+  ],
+  "collision_boxes": 1
+ },
+ "street_bench": {
+  "category": "prop",
+  "file": "res://assets/models/street_bench.glb",
+  "tris": 120,
+  "materials": [
+   "wood",
+   "paint_black"
+  ],
+  "collision_boxes": 1
+ },
+ "road_straight": {
+  "category": "road",
+  "file": "res://assets/models/road_straight.glb",
+  "tris": 72,
+  "materials": [
+   "asphalt",
+   "road_white",
+   "concrete"
+  ],
+  "collision_boxes": 3
+ }
+}
