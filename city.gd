@@ -27,8 +27,8 @@ func _physics_process(dt: float) -> void:
 		add_child(rain)
 		rain.emitting = false
 	super(dt)
-	player.position.x = clamp(player.position.x, -125.0, 24.0)
-	player.position.z = clamp(player.position.z, -125.0, 85.0)
+	player.position.x = clamp(player.position.x, -955.0, 30.0)
+	player.position.z = clamp(player.position.z, -495.0, 495.0)
 
 func _environment() -> void:
 	var sky := ProceduralSkyMaterial.new()
@@ -152,7 +152,7 @@ func _city() -> void:
 	var dome := m(Color(0.55, 0.12, 0.1), 0.5)
 	var dark := m(Color(0.12, 0.09, 0.07))
 	# Gateway of India
-	var gx := 7.0
+	var gx := 17.0
 	var gz := -46.0
 	for s in [-1.0, 1.0]:
 		b(Vector3(5, 11, 6), Vector3(gx + s * 5.5, 5.5, gz), stone)

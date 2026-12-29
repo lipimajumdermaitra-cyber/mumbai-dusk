@@ -7,6 +7,7 @@ var anim: AnimationPlayer
 var goal := Vector3.ZERO
 var wait := 0.0
 var speed := 1.2
+var world: Node3D
 
 func _ready() -> void:
 	var m: Node3D = load(model_path).instantiate()
@@ -21,7 +22,7 @@ func _ready() -> void:
 	_pick()
 
 func _pick() -> void:
-	goal = Vector3(lane + randf_range(-0.6, 0.6), position.y, randf_range(-30, 8))
+	goal = Vector3(lane + randf_range(-0.6, 0.6), position.y, position.z + randf_range(-25, 25))
 
 func _play(a: String) -> void:
 	if anim.current_animation != a:
@@ -29,7 +30,15 @@ func _play(a: String) -> void:
 		anim.speed_scale = speed / 1.3 if a == "walk" else 1.0
 
 func _process(dt: float) -> void:
+	# pooled: people left far behind are moved to a pavement near the player
+	if position.distance_to(player.position) > 75.0:
+		var side := -1.0 if randf() < 0.5 else 1.0
+		lane = minf(roundf(player.position.x / 60.0), 0.0) * 60.0 + side * 7.6
+		position = Vector3(lane, 0, player.position.z + randf_range(25, 65) * (-1.0 if randf() < 0.5 else 1.0))
+		_pick()
+	position.y = world.height(position.x, position.z) + 0.02
 	var to := goal - position
+	to.y = 0.0
 	if player and position.distance_to(player.position) < 1.2:
 		_play("idle")
 	elif wait > 0.0:
