@@ -6,6 +6,7 @@ var player: Node3D
 var anim: AnimationPlayer
 var goal := Vector3.ZERO
 var wait := 0.0
+var scared := 0.0
 var speed := 1.2
 var world: Node3D
 
@@ -37,6 +38,15 @@ func _process(dt: float) -> void:
 		position = Vector3(lane, 0, player.position.z + randf_range(25, 65) * (-1.0 if randf() < 0.5 else 1.0))
 		_pick()
 	position.y = world.height(position.x, position.z) + 0.02
+	scared -= dt
+	if scared > 0.0:
+		var away := goal - position
+		away.y = 0.0
+		position += away.normalized() * 4.0 * dt
+		rotation.y = atan2(away.x, away.z)
+		_play("jog")
+		anim.get_animation("jog").loop_mode = Animation.LOOP_LINEAR
+		return
 	var to := goal - position
 	to.y = 0.0
 	if player and position.distance_to(player.position) < 1.2:
@@ -52,3 +62,8 @@ func _process(dt: float) -> void:
 		position += dir * speed * dt
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 5.0 * dt)
 		_play("walk")
+
+func panic(from: Vector3) -> void:
+	scared = 5.0
+	wait = 0.0
+	goal = Vector3(position.x, position.y, position.z + (20.0 if position.z > from.z else -20.0))

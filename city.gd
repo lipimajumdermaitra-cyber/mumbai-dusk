@@ -1,6 +1,13 @@
 extends "res://main.gd"
 
 var tools := {}
+var money := 500
+var level := 1
+var hp := 100.0
+var sp := 100.0
+var mission_title := "Mission"
+var mission_text := ""
+var mission_dist := ""
 var mats := {}
 
 func _ready() -> void:
@@ -240,19 +247,19 @@ func _draw_hud(c: Control) -> void:
 	c.draw_line(Vector2(30, 70), Vector2(170, 130), Color(0.6, 0.6, 0.6), 8)
 	c.draw_arc(Vector2(100, 100), 82, 0, TAU, 48, Color(0.55, 0.3, 0.95), 5)
 	c.draw_colored_polygon(PackedVector2Array([Vector2(100, 86), Vector2(110, 112), Vector2(90, 112)]), Color(0.2, 0.7, 1))
-	write.call(Vector2(200, 36), "Lv. 15", 24)
+	write.call(Vector2(200, 36), "Lv. %d" % level, 24)
 	for i in 2:
 		c.draw_rect(Rect2(200, 44 + i * 28, 180, 22), Color(0.8, 0.1, 0.15) if i == 0 else Color(0.1, 0.45, 0.8))
-		write.call(Vector2(208, 62 + i * 28), "%s  100 / 100" % ["HP", "SP"][i], 17)
+		write.call(Vector2(208, 62 + i * 28), "%s  %d / 100" % [["HP", "SP"][i], [hp, sp][i]], 17)
 	c.draw_rect(Rect2(s.x - 400, 14, 180, 40), bg)
-	write.call(Vector2(s.x - 385, 42), "₹ 1,25,500")
+	write.call(Vector2(s.x - 385, 42), "₹ %d" % money)
 	c.draw_rect(Rect2(s.x - 205, 14, 110, 40), bg)
 	write.call(Vector2(s.x - 190, 42), "◆ 250", 20, Color(0.3, 0.8, 1))
 	button.call(Vector2(s.x - 45, 34), 25, "SET")
 	c.draw_rect(Rect2(s.x - 290, 74, 275, 86), bg)
-	write.call(Vector2(s.x - 275, 100), "Main Mission", 20, Color(1, 0.8, 0.1))
-	write.call(Vector2(s.x - 275, 126), "Meet Rohan at CST Station", 17)
-	write.call(Vector2(s.x - 275, 150), "1.2 km", 17)
+	write.call(Vector2(s.x - 275, 100), mission_title, 20, Color(1, 0.8, 0.1))
+	write.call(Vector2(s.x - 275, 126), mission_text, 17)
+	write.call(Vector2(s.x - 275, 150), mission_dist, 17)
 	for i in 3:
 		button.call(Vector2(45, 230 + i * 74), 32, ["Bag", "Shop", "Gift"][i])
 	button.call(Vector2(130, s.y - 140), 85, "")

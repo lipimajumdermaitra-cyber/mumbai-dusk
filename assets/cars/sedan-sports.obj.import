@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://iu4jyvfv53tx"
+path="res://.godot/imported/sedan-sports.obj-8e921183ef5276adb2ae80ae0099691f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/sedan-sports.obj-8e921183ef5276adb2ae80ae0099691f.mesh"]
+
+source_file="res://assets/cars/sedan-sports.obj"
+dest_files=["res://.godot/imported/sedan-sports.obj-8e921183ef5276adb2ae80ae0099691f.mesh", "res://.godot/imported/sedan-sports.obj-8e921183ef5276adb2ae80ae0099691f.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://1jws3ufb535l"
+path="res://.godot/imported/building-b.obj-b53ac75868139961f629f748ff3998ad.mesh"
+
+[deps]
+
+files=["res://.godot/imported/building-b.obj-b53ac75868139961f629f748ff3998ad.mesh"]
+
+source_file="res://assets/kit/building-b.obj"
+dest_files=["res://.godot/imported/building-b.obj-b53ac75868139961f629f748ff3998ad.mesh", "res://.godot/imported/building-b.obj-b53ac75868139961f629f748ff3998ad.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false
