@@ -18,8 +18,7 @@ func _ready() -> void:
 	var sk: Skeleton3D = body.find_child("Skeleton3D", true, false)
 	holder = BoneAttachment3D.new()
 	sk.add_child(holder)
-	var bone := sk.find_bone("wrist_R")
-	holder.bone_name = sk.get_bone_name(bone if bone >= 0 else sk.find_bone("wrist.R"))
+	holder.bone_name = hand_bone(sk)
 	for g in GUNS:
 		var pivot := Node3D.new()
 		var model: Node3D = load("res://assets/guns/%s.glb" % g[1]).instantiate()
@@ -261,3 +260,10 @@ func _draw_hud(c: Control) -> void:
 		var mid := c.size / 2
 		for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 			c.draw_line(mid + d * 5, mid + d * 13, Color.WHITE, 2)
+
+func hand_bone(sk: Skeleton3D) -> String:
+	for i in sk.get_bone_count():
+		var n := sk.get_bone_name(i).to_lower()
+		if n.ends_with("r") and (n.begins_with("def-hand") or n.begins_with("wrist")):
+			return sk.get_bone_name(i)
+	return sk.get_bone_name(0)

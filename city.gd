@@ -34,8 +34,8 @@ func _physics_process(dt: float) -> void:
 		add_child(rain)
 		rain.emitting = false
 	super(dt)
-	player.position.x = clamp(player.position.x, -955.0, 30.0)
-	player.position.z = clamp(player.position.z, -495.0, 495.0)
+	player.position.x = clamp(player.position.x, -1955.0, 30.0)
+	player.position.z = clamp(player.position.z, -995.0, 995.0)
 
 func _environment() -> void:
 	var sky := ProceduralSkyMaterial.new()
@@ -179,13 +179,6 @@ func _city() -> void:
 		cy(1.2 * big, 2.0 * big, Vector3(x, 14 + big, -38), cream)
 		ball(1.4 * big, Vector3(x, 14 + 2.2 * big, -38), dome, Vector3(1, 1.25, 1))
 		cy(0.1, 1.5, Vector3(x, 14 + 4.2 * big, -38), dark)
-	# footpaths, lane marks, kerbs
-	for s in [-1.0, 1.0]:
-		b(Vector3(4, 0.2, 70), Vector3(s * 9.2, 0.1, -8), m(Color(0.45, 0.4, 0.37), 0.8, true))
-		for i in 45:
-			b(Vector3(0.25, 0.25, 1.0), Vector3(s * 7.1, 0.12, 20 - i * 1.2), m(Color(0.95, 0.75, 0.05)) if i % 2 == 0 else dark)
-	for i in 20:
-		b(Vector3(0.14, 0.01, 1.8), Vector3(-0.9, 0.01, 18 - i * 3.0), m(Color(0.85, 0.85, 0.82), 0.3))
 	for i in 7:
 		palm(Vector3(-9.5, 0, 6 - i * 6.5))
 		ball(1.8, Vector3(-13, 3.5, 3 - i * 6.0), m(Color(0.1, 0.24, 0.06), 0.9, true))

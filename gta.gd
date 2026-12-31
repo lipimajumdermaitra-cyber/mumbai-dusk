@@ -14,6 +14,7 @@ func district(x: float, z: float) -> String:
 	if x > -360 and z > 160: return "Bandra Kurla"
 	if z < -200: return "Fort"
 	if x > -120: return "Colaba"
+	if x < -960: return "Industrial Area" if z > 300 else "Bandra"
 	return "Dadar"
 
 func height(x: float, z: float) -> float:
@@ -47,18 +48,29 @@ void fragment(){
 		if (other > 10.0 && abs(across-5.5) < 0.08) c = vec3(0.6);
 		if (other > 6.5 && other < 9.5 && fract(across*0.9) < 0.5) c = vec3(0.62);
 	}
+	if (w.x > -1320.0 && w.x < -1080.0 && abs(w.z) < 120.0) {
+		float lawn = step(0.5, texture(noise, w.xz*0.012).r);
+		c = mix(vec3(0.42,0.34,0.26)*(0.85+0.15*step(0.06,fract(w.x*0.4))*step(0.06,fract(w.z*0.4))), vec3(0.07,0.13,0.03), lawn);
+		r = 0.85; near = 30.0;
+	}
 	if (w.x > 36.0) c = vec3(0.45,0.35,0.2);
+	if (near < 6.0) {
+		float crack = 1.0 - smoothstep(0.0, 0.012, abs(texture(noise, w.xz*0.17).r - 0.5));
+		float patch = step(0.68, texture(noise, w.xz*0.023).r);
+		float tyre = 1.0 - smoothstep(0.15, 0.45, abs(abs(near - 3.0) - 0.8));
+		c *= 1.0 - crack*0.45 - patch*0.2 - tyre*0.18;
+	}
 	ALBEDO = c * (0.75 + f*0.5);
 	ROUGHNESS = r;
 }"""
 	var mat := ShaderMaterial.new()
 	mat.shader = sh
 	mat.set_shader_parameter("noise", _noise_tex(0.03))
-	for cx in 5:
-		for cz in 5:
-			_chunk(-960.0 + cx * 200.0, -500.0 + cz * 200.0, mat)
+	for cx in 10:
+		for cz in 10:
+			_chunk(-1960.0 + cx * 200.0, -1000.0 + cz * 200.0, mat)
 	var sea := PlaneMesh.new()
-	sea.size = Vector2(600, 1100)
+	sea.size = Vector2(600, 2100)
 	var water := m(Color(0.04, 0.17, 0.24), 0.1)
 	_mesh(self, sea, Vector3(340, -1.2, 0), water)
 
@@ -126,8 +138,8 @@ func _building(cx: float, cz: float, w: float, d: float, h: float, col: Color, g
 
 func _hill_houses() -> void:
 	var paint := [Color(0.72, 0.6, 0.4), Color(0.38, 0.55, 0.6), Color(0.68, 0.38, 0.3), Color(0.75, 0.72, 0.65), Color(0.5, 0.6, 0.42)]
-	for gx in range(-16, 0):
-		for gz in range(-8, 8):
+	for gx in range(-32, 0):
+		for gz in range(-16, 16):
 			var bx := gx * 60.0 + 30.0
 			var bz := gz * 60.0 + 30.0
 			if bx > -60 and absf(bz) < 60:
@@ -253,12 +265,12 @@ func _make_map() -> void:
 	var img := Image.create(500, 500, false, Image.FORMAT_RGB8)
 	img.fill(Color(0.22, 0.25, 0.2))
 	img.fill_rect(Rect2i(498, 0, 2, 500), Color(0.15, 0.35, 0.55))
-	for k in range(-16, 1):
-		img.fill_rect(Rect2i(int((k * 60 + 960) / 2) - 3, 0, 6, 500), Color(0.75, 0.75, 0.72))
-	for k in range(-8, 9):
-		img.fill_rect(Rect2i(0, int((k * 60 + 500) / 2) - 3, 500, 6), Color(0.75, 0.75, 0.72))
+	for k in range(-32, 1):
+		img.fill_rect(Rect2i(int((k * 60 + 1960) / 4) - 1, 0, 3, 500), Color(0.75, 0.75, 0.72))
+	for k in range(-16, 17):
+		img.fill_rect(Rect2i(0, int((k * 60 + 1000) / 4) - 1, 500, 3), Color(0.75, 0.75, 0.72))
 	for r in lots:
-		img.fill_rect(Rect2i(Vector2i((r.position + Vector2(960, 500)) / 2), Vector2i(r.size / 2)), Color(0.42, 0.4, 0.38))
+		img.fill_rect(Rect2i(Vector2i((r.position + Vector2(1960, 1000)) / 4), Vector2i(r.size / 4)), Color(0.42, 0.4, 0.38))
 	map_tex = ImageTexture.create_from_image(img)
 
 func _hud() -> void:
@@ -270,7 +282,7 @@ func _process(_dt: float) -> void:
 		hud.queue_redraw()
 
 func _uv(x: float, z: float) -> Vector2:
-	return Vector2((x + 960.0) / 1000.0, (z + 500.0) / 1000.0)
+	return Vector2((x + 1960.0) / 2000.0, (z + 1000.0) / 2000.0)
 
 func _draw_hud(c: Control) -> void:
 	super(c)
@@ -282,7 +294,7 @@ func _draw_hud(c: Control) -> void:
 	for i in 40:
 		var o := Vector2.from_angle(i * TAU / 40) * 82.0
 		pts.append(centre + o)
-		var world := o.rotated(-yaw) * 1.3
+		var world := o.rotated(-yaw) * 1.3  # metres per minimap pixel
 		uvs.append(_uv(player.position.x + world.x, player.position.z + world.y))
 	c.draw_colored_polygon(pts, Color.WHITE, uvs, map_tex)
 	c.draw_arc(centre, 82, 0, TAU, 48, Color(0.05, 0.05, 0.05), 6)
@@ -296,7 +308,7 @@ func _draw_hud(c: Control) -> void:
 	var rect := Rect2((c.size.x - side) / 2, 20, side, side)
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0, 0, 0, 0.8))
 	c.draw_texture_rect(map_tex, rect, false)
-	for p in [Vector2(-800, -300), Vector2(-800, 340), Vector2(-450, 300), Vector2(-180, 340), Vector2(-350, -350), Vector2(-60, 90), Vector2(-350, -60)]:
+	for p in [Vector2(-1500, -500), Vector2(-1500, 600), Vector2(-800, -300), Vector2(-800, 340), Vector2(-450, 300), Vector2(-180, 340), Vector2(-350, -350), Vector2(-60, 90), Vector2(-350, -60)]:
 		c.draw_string(ThemeDB.fallback_font, rect.position + _uv(p.x, p.y) * side - Vector2(50, 0), district(p.x, p.y), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 0.85, 0.2))
 	c.draw_circle(rect.position + _uv(player.position.x, player.position.z) * side, 7, Color(0.2, 0.75, 1))
 

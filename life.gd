@@ -26,6 +26,7 @@ func _ready() -> void:
 		signals.append([pole, lamp])
 	sounds = {"shot": _sound(0.18, 0.0), "boom": _sound(1.2, 0.0), "horn": _sound(0.35, 420.0)}
 	_cloth()
+	_realism()
 
 func _sound(length: float, tone: float) -> AudioStreamPlayer:
 	var data := PackedByteArray()
@@ -68,11 +69,17 @@ func _spawn(kind: String, pos: Vector3, heading: float, traffic: bool) -> void:
 	else:
 		var v := AnimatableBody3D.new()
 		v.sync_to_physics = false
-		var size := Vector3(0.7, 1.3, 2.0)
+		var size := Vector3(0.6, 1.1, 1.8)
 		if kind == "bike":
 			var model: Node3D = load("res://assets/bike/vehicle-motorcycle.glb").instantiate()
-			model.scale = Vector3.ONE * 1.6
 			v.add_child(model)
+			var box := AABB()
+			for mi in model.find_children("*", "MeshInstance3D", true, false):
+				var part: AABB = mi.transform * mi.get_aabb()
+				box = part if box.size == Vector3.ZERO else box.merge(part)
+			var k := 1.8 / maxf(box.size.x, box.size.z)
+			model.scale = Vector3.ONE * k
+			model.position.y = -box.position.y * k
 		else:
 			size = Vector3(2.6, 3.0, 8.5)
 			_box(v, Vector3(2.6, 2.6, 8.5), Vector3(0, 1.85, 0), m(Color(0.7, 0.04, 0.03), 0.25))
@@ -184,12 +191,12 @@ func _traffic(dt: float) -> void:
 				n.rotation.y = atan2(d.x, d.z)
 		c.speed = move_toward(c.speed, maxf(0.0, want), (9.0 if want < c.speed else 3.0) * dt)
 		n.position.y = height(n.position.x, n.position.z)
-		var out := n.position.x > 4.0 or n.position.x < -950.0 or absf(n.position.z) > 490.0
+		var out := n.position.x > 4.0 or n.position.x < -1950.0 or absf(n.position.z) > 990.0
 		if out or n.position.distance_to(player.position) > 170.0:
 			_place(c)
 
 func _road_spot() -> Vector3:
-	return Vector3(clampf(roundf(player.position.x / 60.0) * 60.0 + randi_range(-1, 1) * 60.0, -900.0, 0.0), 0, clampf(player.position.z + randf_range(60, 130) * (1.0 if randf() < 0.5 else -1.0), -470.0, 470.0))
+	return Vector3(clampf(roundf(player.position.x / 60.0) * 60.0 + randi_range(-1, 1) * 60.0, -1900.0, 0.0), 0, clampf(player.position.z + randf_range(60, 130) * (1.0 if randf() < 0.5 else -1.0), -970.0, 970.0))
 
 func _place(c: Dictionary) -> void:
 	var d := Vector3(0, 0, 1.0 if randf() < 0.5 else -1.0)
@@ -346,3 +353,48 @@ func _draw_hud(c: Control) -> void:
 	if on_target and panel == "" and not show_map:
 		c.draw_arc(c.size / 2, 16, 0, TAU, 24, Color(1, 0.15, 0.1), 3)
 		c.draw_circle(c.size / 2, 3, Color(1, 0.15, 0.1))
+
+# realism pass: warm low sun (4), moving clouds (16), clear coat (40), road wear (45),
+# different heights (74), bike lean (78), hit shake (80), filmic glow (14)
+var env: Environment
+var shake := 0.0
+var last_heading := 0.0
+
+func _realism() -> void:
+	env = find_children("*", "WorldEnvironment", false, false)[0].environment
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.05
+	env.glow_enabled = true
+	env.glow_bloom = 0.05
+	for l in find_children("*", "DirectionalLight3D", false, false):
+		l.rotation_degrees = Vector3(-28, 40, 0)
+		l.light_color = Color(1.0, 0.82, 0.6)
+		l.light_energy = 1.35
+	for c in cars:
+		for mi in c.node.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh is ArrayMesh and c.kind != "bike":
+				for i in mi.mesh.get_surface_count():
+					var mat: Material = mi.mesh.surface_get_material(i)
+					if mat is StandardMaterial3D:
+						mat.clearcoat_enabled = true
+						mat.clearcoat = 0.6
+	for p in get_tree().get_nodes_in_group("people"):
+		p.scale = Vector3.ONE * randf_range(0.91, 1.05)
+
+func damage(amount: float) -> void:
+	shake = 0.3
+	super(amount)
+
+func _process(dt: float) -> void:
+	super(dt)
+	if env:
+		env.sky_rotation.y += dt * 0.004
+	var cam: Camera3D = cam_pivot.find_children("*", "Camera3D", true, false)[0]
+	shake = maxf(0.0, shake - dt)
+	cam.h_offset = randf_range(-1, 1) * shake * 0.25
+	cam.v_offset = randf_range(-1, 1) * shake * 0.25
+	if not driving.is_empty() and driving.kind == "bike":
+		var n: Node3D = driving.node
+		var turn := wrapf(n.rotation.y - last_heading, -PI, PI) / maxf(dt, 0.001)
+		last_heading = n.rotation.y
+		n.rotation.z = lerpf(n.rotation.z, clampf(-turn * driving.speed * 0.02, -0.4, 0.4), 6.0 * dt)

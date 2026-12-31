@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dtd6j35i01gsn"
+path="res://.godot/imported/building-skyscraper-d.obj-45900c19e358c384234f9b94a15e218f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/building-skyscraper-d.obj-45900c19e358c384234f9b94a15e218f.mesh"]
+
+source_file="res://assets/sky/building-skyscraper-d.obj"
+dest_files=["res://.godot/imported/building-skyscraper-d.obj-45900c19e358c384234f9b94a15e218f.mesh", "res://.godot/imported/building-skyscraper-d.obj-45900c19e358c384234f9b94a15e218f.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

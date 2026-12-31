@@ -145,7 +145,7 @@ func _chase(dt: float) -> void:
 	rotation.y = atan2(to.x, to.z)
 	position.y = world.height(position.x, position.z)
 	reload -= dt
-	if to.length() > 11.0:
+	if to.length() > 11.0 or (to.length() > 2.5 and not world.can_see(position, player.position)):
 		position += to.normalized() * 3.6 * dt
 		_play("jog")
 		anim.get_animation("jog").loop_mode = Animation.LOOP_LINEAR

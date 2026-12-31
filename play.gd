@@ -78,8 +78,8 @@ func _drive(dt: float) -> void:
 		driving.speed = 0.0
 	else:
 		car.position += step
-	car.position.x = clampf(car.position.x, -955.0, 30.0)
-	car.position.z = clampf(car.position.z, -495.0, 495.0)
+	car.position.x = clampf(car.position.x, -1955.0, 30.0)
+	car.position.z = clampf(car.position.z, -995.0, 995.0)
 	car.position.y = height(car.position.x, car.position.z)
 	player.position = car.position
 	yaw = lerp_angle(yaw, car.rotation.y + PI, 4.0 * dt)
@@ -225,7 +225,7 @@ func shoot() -> void:
 		var hand := BoneAttachment3D.new()
 		var sk: Skeleton3D = body.find_child("Skeleton3D", true, false)
 		sk.add_child(hand)
-		hand.bone_name = sk.get_bone_name(sk.find_bone("wrist_R") if sk.find_bone("wrist_R") >= 0 else sk.find_bone("wrist.R"))
+		hand.bone_name = sk.get_bone_name(maxi(0, sk.find_bone("DEF-hand_R")))
 		gun = _box(hand, Vector3(0.04, 0.2, 0.07), Vector3(0, -0.1, 0.02), m(Color(0.03, 0.03, 0.03), 0.3))
 	var fwd := Vector3(0, 0, -1).rotated(Vector3.UP, yaw)
 	var tracer := _box(self, Vector3(0.03, 0.03, 14), player.position + Vector3(0, 1.4, 0) + fwd * 8.0, _glow(Color(1, 0.8, 0.3), 4.0))
@@ -349,10 +349,23 @@ func _kit_put(path: String, pos: Vector3, size: Vector3) -> void:
 	kit[key].append(Transform3D(Basis.from_scale(s), pos - foot * s))
 
 func _building(cx: float, cz: float, w: float, d: float, h: float, col: Color, glass: bool) -> void:
-	if glass or district(cx, cz) == "Dharavi" or height(cx, cz) > 0.5:
+	if glass and height(cx, cz) <= 0.5:
+		_kit_put("res://assets/sky/building-skyscraper-%s.obj" % "abcde"[rng.randi() % 5], Vector3(cx, 0, cz), Vector3(w, h, d))
+		put("tower_far", Vector3(cx, h / 2, cz), Vector3(w, h, d), Color(col.r, col.g, col.b, 0.0))
+		_solid(Vector3(cx, h / 2, cz), Vector3(w, h, d))
+		lots.append(Rect2(cx - w / 2, cz - d / 2, w, d))
+		return
+	if district(cx, cz) == "Dharavi" or height(cx, cz) > 0.5:
 		super(cx, cz, w, d, h, col, glass)
 		return
-	_kit_put("res://assets/kit/building-%s.obj" % "abcdefgh"[rng.randi() % 8], Vector3(cx, 0, cz), Vector3(w, h, d))
+	var area := district(cx, cz)
+	var model := "kit/building-%s" % "abcdefgh"[rng.randi() % 8]
+	if area == "Bandra" or (area == "Dadar" and rng.randf() < 0.3):
+		model = "house/building-type-%s" % "abcdefghij"[rng.randi() % 10]
+		h = rng.randf_range(6, 10)
+	elif area == "Industrial Area":
+		model = "factory/building-%s" % "abcdef"[rng.randi() % 6]
+	_kit_put("res://assets/%s.obj" % model, Vector3(cx, 0, cz), Vector3(w, h, d))
 	put("tower_far", Vector3(cx, h / 2, cz), Vector3(w, h, d), col)
 	_solid(Vector3(cx, h / 2, cz), Vector3(w, h, d))
 	lots.append(Rect2(cx - w / 2, cz - d / 2, w, d))
@@ -420,8 +433,8 @@ func _foot(dt: float) -> void:
 	player.velocity = Vector3(flat.x, player.velocity.y - 11.0 * dt, flat.z)
 	player.floor_snap_length = 0.4
 	player.move_and_slide()
-	player.position.x = clampf(player.position.x, -955.0, 30.0)
-	player.position.z = clampf(player.position.z, -495.0, 495.0)
+	player.position.x = clampf(player.position.x, -1955.0, 30.0)
+	player.position.z = clampf(player.position.z, -995.0, 995.0)
 	var speed := flat.length()
 	if speed > 0.2:
 		body.rotation.y = lerp_angle(body.rotation.y, atan2(-flat.x, -flat.z), 1.0 - exp(-12.0 * dt))

@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://fjxuvdufg13w"
+path="res://.godot/imported/building-type-h.obj-da5aa1e57d87080cf9267520dac2ca5a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/building-type-h.obj-da5aa1e57d87080cf9267520dac2ca5a.mesh"]
+
+source_file="res://assets/house/building-type-h.obj"
+dest_files=["res://.godot/imported/building-type-h.obj-da5aa1e57d87080cf9267520dac2ca5a.mesh", "res://.godot/imported/building-type-h.obj-da5aa1e57d87080cf9267520dac2ca5a.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false
