@@ -94,6 +94,7 @@ func _blocked(car: AnimatableBody3D, step: Vector3) -> bool:
 	q.shape = s
 	q.transform = Transform3D(car.basis, car.position + step + Vector3(0, 1.3, 0))
 	q.exclude = [car.get_rid(), player.get_rid()]
+	q.collision_mask = 1
 	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 func _traffic(dt: float) -> void:
@@ -261,6 +262,9 @@ func _claim() -> void:
 
 func _option(what: String) -> void:
 	match what:
+		"menu":
+			set("menu", true)
+			panel = ""
 		"shadows":
 			for l in find_children("*", "DirectionalLight3D", false, false):
 				l.shadow_enabled = not l.shadow_enabled
@@ -296,7 +300,7 @@ func _rows() -> Array:
 			return [["Come back tomorrow" if done else "Claim daily ₹500", _claim]]
 		"Settings":
 			return [["Shadows on / off", _option.bind("shadows")], ["Graphics low / high", _option.bind("quality")],
-				["Traffic on / off", _option.bind("traffic")], ["Save game", _option.bind("save")],
+				["Traffic on / off", _option.bind("traffic")], ["Save game", _option.bind("save")], ["Main menu", _option.bind("menu")],
 				["Tap again to erase save" if reset_armed else "New game", _option.bind("reset")]]
 	return []
 
@@ -446,7 +450,7 @@ func _foot(dt: float) -> void:
 		rate = speed / 1.5
 	if anim:
 		if anim.current_animation != want:
-			if not want in ["land", "punch"]:
+			if not want in ["land", "punch", "shoot"]:
 				anim.get_animation(want).loop_mode = Animation.LOOP_LINEAR
 			anim.play(want, 0.2)
 		anim.speed_scale = rate

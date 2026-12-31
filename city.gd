@@ -202,17 +202,6 @@ func _city() -> void:
 	cy(1.4, 0.6, Vector3(-8, 2.4, 0), m(Color(0.95, 0.4, 0.05)), 0.05)
 	cy(0.05, 2.2, Vector3(-8, 1.1, 0), dark)
 	b(Vector3(1.6, 0.9, 1.0), Vector3(-8, 0.65, 0), m(Color(0.4, 0.22, 0.1), 0.8, true))
-	# vehicles
-	car(Vector3(-4.2, 0, 1.5), Color(0.02, 0.02, 0.02), Color(0.95, 0.72, 0.03), "MH 01 BT 2406")
-	car(Vector3(2.8, 0, -1), Color(0.65, 0.02, 0.02), Color(0.65, 0.02, 0.02), "MH 01 AR 7777", 0.85)
-	car(Vector3(0.6, 0, -12), Color(0.85, 0.86, 0.88), Color(0.85, 0.86, 0.88), "MH 02 CD 1180")
-	var red := m(Color(0.7, 0.04, 0.03), 0.3)
-	b(Vector3(2.6, 2.7, 8), Vector3(5.5, 1.9, -17), red)
-	b(Vector3(2.65, 1.0, 7.4), Vector3(5.5, 2.3, -17), m(Color(0.07, 0.09, 0.12), 0.05))
-	for z in [-19.5, -14.5]:
-		cy(0.55, 2.7, Vector3(5.5, 0.55, z), dark, -1.0, Basis(Vector3.BACK, PI / 2))
-	text("Mumbai CST", Vector3(5.5, 3.0, -12.95), 80, Color(1, 0.7, 0.1))
-	wall(Vector3(2.6, 3, 8), Vector3(5.5, 1.5, -17))
 
 func _hoodie() -> void:
 	if anim:
