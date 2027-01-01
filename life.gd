@@ -134,6 +134,8 @@ func _green(d: Vector3) -> bool:
 	return (int(clock / 9.0) % 2 == 0) == (absf(d.z) > 0.5)
 
 func _traffic(dt: float) -> void:
+	if player.position.y > 150.0:
+		return
 	for c in cars.duplicate():
 		if c.wreck > 0.0:
 			c.wreck -= dt
@@ -263,7 +265,7 @@ func shoot() -> void:
 	anim.play("shoot", 0.03)
 	sounds.shot.play()
 	pitch = minf(0.3, pitch + (0.012 if weapon == 1 else 0.035))
-	var flash := _box(self, Vector3.ONE * 0.16, holder.global_position - body.global_basis.z * GUNS[weapon][2], _glow(Color(1, 0.8, 0.3), 6.0))
+	var flash := _box(self, Vector3.ONE * 0.16, holder.global_position - body.global_basis.z * guns[weapon][2], _glow(Color(1, 0.8, 0.3), 6.0))
 	get_tree().create_timer(0.05).timeout.connect(flash.queue_free)
 
 func _physics_process(dt: float) -> void:

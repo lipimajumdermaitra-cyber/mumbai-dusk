@@ -19,6 +19,7 @@ func _ready() -> void:
 func _facade() -> ShaderMaterial:
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
+uniform float night = 0.25;
 varying vec3 p; varying vec3 n; varying vec3 s;
 void vertex(){
 	s = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
@@ -35,7 +36,7 @@ void fragment(){
 	float lit = step(0.83, fract(sin(dot(floor(vec2(u/2.6,p.y/3.3)), vec2(12.9,78.2)))*43758.5));
 	ALBEDO = mix(c, vec3(0.05,0.045,0.04), win);
 	ROUGHNESS = mix(0.85, 0.12, win);
-	EMISSION = vec3(1.0,0.65,0.25) * win * lit * 0.8;
+	EMISSION = vec3(1.0,0.65,0.25) * win * lit * night;
 }"""
 	var mat := ShaderMaterial.new()
 	mat.shader = sh

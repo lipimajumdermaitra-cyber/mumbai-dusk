@@ -181,6 +181,7 @@ func _hill_houses() -> void:
 func _commit_batches() -> void:
 	var facade := Shader.new()
 	facade.code = """shader_type spatial;
+uniform float night = 0.0;
 varying vec3 p; varying vec3 n; varying vec4 col;
 void vertex(){
 	vec3 s = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
@@ -204,6 +205,7 @@ void fragment(){
 	ALBEDO = mix(c, pane, win);
 	ROUGHNESS = mix(0.9, 0.08, win);
 	METALLIC = win * (glass ? 0.6 : 0.2);
+	EMISSION = vec3(1.0,0.7,0.35) * win * step(0.6, h21(floor(g)+7.0)) * night;
 }"""
 	var fm := ShaderMaterial.new()
 	fm.shader = facade

@@ -66,7 +66,9 @@ func _process(dt: float) -> void:
 		_chase(dt)
 		return
 	# pooled: people left far behind are moved to a pavement near the player
-	if position.distance_to(player.position) > 75.0:
+	if player.position.y > 150.0:
+		return
+	if Vector2(position.x - player.position.x, position.z - player.position.z).length() > 75.0:
 		var side := -1.0 if randf() < 0.5 else 1.0
 		lane = minf(roundf(player.position.x / 60.0), 0.0) * 60.0 + side * 7.6
 		position = Vector3(lane, 0, player.position.z + randf_range(25, 65) * (-1.0 if randf() < 0.5 else 1.0))

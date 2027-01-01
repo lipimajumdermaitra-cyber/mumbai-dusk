@@ -1,7 +1,7 @@
 extends "res://play.gd"
 # weapons, hitboxes, physics props, police and damage
 # name, file, length, damage, delay, auto, pellets, spread
-const GUNS := [["Pistol", "pistol", 0.3, 34.0, 0.4, false, 1, 0.006], ["Rifle", "rifle", 0.8, 22.0, 0.11, true, 1, 0.02], ["Shotgun", "shotgun", 0.85, 17.0, 0.85, false, 7, 0.06]]
+var guns := [["Pistol", "pistol", 0.3, 34.0, 0.4, false, 1, 0.006], ["Rifle", "rifle", 0.8, 22.0, 0.11, true, 1, 0.02], ["Shotgun", "shotgun", 0.85, 17.0, 0.85, false, 7, 0.06], ["RPG", "rpg", 0.95, 0.0, 1.2, false, 1, 0.0]]
 var weapon := 0
 var cooldown := 0.0
 var gun_id := -1
@@ -19,7 +19,7 @@ func _ready() -> void:
 	holder = BoneAttachment3D.new()
 	sk.add_child(holder)
 	holder.bone_name = hand_bone(sk)
-	for g in GUNS:
+	for g in guns:
 		var pivot := Node3D.new()
 		var model: Node3D = load("res://assets/guns/%s.glb" % g[1]).instantiate()
 		var box := AABB()
@@ -102,7 +102,7 @@ func _npcs() -> void:
 			n.world = self
 
 func shoot() -> void:
-	var g: Array = GUNS[weapon]
+	var g: Array = guns[weapon]
 	if not driving.is_empty() or not player.is_on_floor() or cooldown > 0.0 or hp <= 0.0:
 		return
 	if bag["Ammo"] <= 0:
@@ -188,7 +188,7 @@ func damage(amount: float) -> void:
 func _physics_process(dt: float) -> void:
 	super(dt)
 	cooldown -= dt
-	if gun_id >= 0 and GUNS[weapon][5]:
+	if gun_id >= 0 and guns[weapon][5]:
 		shoot()
 	calm += dt
 	if wanted > 0 and calm > 30.0:
@@ -219,7 +219,7 @@ func _ram(car: Node3D, speed: float) -> void:
 
 func _process(dt: float) -> void:
 	super(dt)
-	if holder == null or models.size() < GUNS.size():
+	if holder == null or models.size() < guns.size():
 		return
 	var armed := driving.is_empty() and lock > 0.0 and lock_anim in ["aim", "shoot"]
 	for i in models.size():
@@ -229,8 +229,8 @@ func _process(dt: float) -> void:
 func _press(at: Vector2) -> bool:
 	var s: Vector2 = get_viewport().get_visible_rect().size
 	if panel == "" and at.distance_to(Vector2(s.x - 290, s.y - 75)) < 44:
-		weapon = (weapon + 1) % GUNS.size()
-		toast = GUNS[weapon][0]
+		weapon = (weapon + 1) % guns.size()
+		toast = guns[weapon][0]
 		lock = 0.6
 		lock_anim = "aim"
 		return true
@@ -251,7 +251,7 @@ func _draw_hud(c: Control) -> void:
 	var f := ThemeDB.fallback_font
 	var at := Vector2(c.size.x - 290, c.size.y - 75)
 	c.draw_circle(at, 36, Color(0.05, 0.05, 0.07, 0.7))
-	c.draw_string(f, at + Vector2(-30, 6), GUNS[weapon][0], HORIZONTAL_ALIGNMENT_CENTER, 60, 15)
+	c.draw_string(f, at + Vector2(-30, 6), guns[weapon][0], HORIZONTAL_ALIGNMENT_CENTER, 60, 15)
 	if bag:
 		c.draw_string(f, Vector2(c.size.x - 135, c.size.y - 14), "Ammo %d" % bag["Ammo"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
 	if wanted > 0:

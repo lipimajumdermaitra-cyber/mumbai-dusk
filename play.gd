@@ -7,7 +7,7 @@ var mission := 0
 var beacon: MeshInstance3D
 var toast := ""
 # title, text, goal (x, z), needs a car, reward
-const MISSIONS := [
+var missions := [
 	["Welcome to Mumbai", "Walk to the Fort corner", Vector2(-60, -240), false, 300],
 	["First Ride", "Take a car to Dadar market", Vector2(-240, 0), true, 800],
 	["Delivery", "Drive the parcel to Dharavi", Vector2(-420, 240), true, 1500],
@@ -139,13 +139,13 @@ func _toggle_car() -> void:
 		driving = {}
 
 func _mission() -> void:
-	if mission >= MISSIONS.size():
+	if mission >= missions.size():
 		mission_title = "All missions done"
 		mission_text = "Explore the city"
 		mission_dist = ""
 		beacon.visible = false
 		return
-	var m_: Array = MISSIONS[mission]
+	var m_: Array = missions[mission]
 	var goal: Vector2 = m_[2]
 	var dist := Vector2(player.position.x, player.position.z).distance_to(goal)
 	beacon.position = Vector3(goal.x, height(goal.x, goal.y) + 15, goal.y)
@@ -305,7 +305,7 @@ func _rows() -> Array:
 	return []
 
 func _row_rect(i: int, s: Vector2) -> Rect2:
-	return Rect2(s.x / 2 - 180, 130 + i * 62, 360, 52)
+	return Rect2(s.x / 2 - 180, 124 + i * 54, 360, 48)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch and ev.pressed and not show_map and _press(ev.position):
@@ -319,15 +319,15 @@ func _draw_hud(c: Control) -> void:
 		c.draw_string(ThemeDB.fallback_font, Vector2(c.size.x / 2 - 100, 100), toast, HORIZONTAL_ALIGNMENT_CENTER, 200, 22, Color(1, 0.85, 0.2))
 	if panel != "":
 		var rows := _rows()
-		c.draw_rect(Rect2(c.size.x / 2 - 200, 70, 400, 80 + rows.size() * 62), Color(0.04, 0.04, 0.06, 0.93))
+		c.draw_rect(Rect2(c.size.x / 2 - 200, 70, 400, 66 + rows.size() * 54), Color(0.04, 0.04, 0.06, 0.93))
 		c.draw_string(ThemeDB.fallback_font, Vector2(c.size.x / 2 - 180, 108), panel + "   (tap outside to close)", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.8, 0.1))
 		for i in rows.size():
 			var r := _row_rect(i, c.size)
 			c.draw_rect(r, Color(0.3, 0.2, 0.55))
-			c.draw_string(ThemeDB.fallback_font, r.position + Vector2(16, 33), rows[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
-	if mission >= MISSIONS.size():
+			c.draw_string(ThemeDB.fallback_font, r.position + Vector2(16, 31), rows[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+	if mission >= missions.size():
 		return
-	var goal: Vector2 = MISSIONS[mission][2]
+	var goal: Vector2 = missions[mission][2]
 	var off := ((goal - Vector2(player.position.x, player.position.z)) / 1.3).rotated(yaw).limit_length(76)
 	if show_map:
 		var side := c.size.y - 40.0
